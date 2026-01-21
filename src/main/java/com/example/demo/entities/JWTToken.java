@@ -1,0 +1,80 @@
+package com.example.demo.entities;
+
+import java.time.LocalDateTime;
+
+import jakarta.persistence.*;
+
+@Entity
+@Table(name="jwt_tokens")
+public class JWTToken {
+	@Id
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
+	private Integer tokenId;
+	
+	@ManyToOne
+	@JoinColumn(name = "user_id")
+	private User user;
+	
+	@Column
+	private String token;
+	
+	@Column
+	private LocalDateTime expiresAt;
+
+	public JWTToken(Integer tokenId, User user, String token, LocalDateTime expiresAt) {
+		super();
+		this.tokenId = tokenId;
+		this.user = user;
+		this.token = token;
+		this.expiresAt = expiresAt;
+	}
+	
+	public JWTToken() {
+		// TODO Auto-generated constructor stub
+	}
+
+	public JWTToken(User user, String token, LocalDateTime expiresAt) {
+		super();
+		this.user = user;
+		this.token = token;
+		this.expiresAt = expiresAt;
+	}
+
+	public Integer getTokenId() {
+		return tokenId;
+	}
+
+	public void setTokenId(Integer tokenId) {
+		this.tokenId = tokenId;
+	}
+
+	public User getUser() {
+		return user;
+	}
+
+	public void setUser(User user) {
+		this.user = user;
+	}
+
+	public String getToken() {
+		return token;
+	}
+
+	public void setToken(String token) {
+		this.token = token;
+	}
+
+	public LocalDateTime getExpiresAt() {
+		return expiresAt;
+	}
+
+	public void setExpiresAt(LocalDateTime expiresAt) {
+		this.expiresAt = expiresAt;
+	}
+
+
+	
+	
+	
+	
+}
