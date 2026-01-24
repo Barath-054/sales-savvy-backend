@@ -91,40 +91,48 @@ public class AuthService {
     }
     
     public boolean validateToken(String token) {
-    	try {
-			System.out.println("Validate Token....");
-			
-			
-			// Parse and validate the token
-			Jwts.parserBuilder()
-			.setSigningKey(SIGNING_KEY)
-			.build()
-			.parseClaimsJws(token);
-			
-			// check if the token exists in the database and is not expried 
-			Optional<JWTToken> jwtToken = jwtTokenRepository.findByToken(token);
+        try {
+            System.err.println("VALIDATING TOKEN...");
 
-			if (jwtToken.isPresent()) {
-			    System.out.println("Token Expiry: " + jwtToken.get().getExpiresAt());
-			    System.err.println("Current Time: " + LocalDateTime.now());
-			    return jwtToken.get().getExpiresAt().isAfter(LocalDateTime.now());
-			}
+            // Parse and validate the token
+            Jwts.parserBuilder()
+                .setSigningKey(SIGNING_KEY)
+                .build()
+                .parseClaimsJws(token);
 
-			return false;
-			
-			
-		} catch (Exception e) {
-			System.err.println("Token validatio failed:" + e.getMessage());
-			return false;
-		}
+            // Check if the token exists in the database and is not expired
+            Optional<JWTToken> jwtToken = jwtTokenRepository.findByToken(token);
+            if (jwtToken.isPresent()) {
+                System.err.println("Token Expiry: " + jwtToken.get().getExpiresAt());
+                System.err.println("Current Time: " + LocalDateTime.now());
+                return jwtToken.get().getExpiresAt().isAfter(LocalDateTime.now());
+            }
+
+            return false;
+        } catch (Exception e) {
+            System.err.println("Token validation failed: " + e.getMessage());
+            return false;
+        }
+    }
+
+    public String extractUsername(String token) {
+        return Jwts.parserBuilder()
+                .setSigningKey(SIGNING_KEY)
+                .build()
+                .parseClaimsJws(token)
+                .getBody()
+                .getSubject();
     }
     
-    public String extractUsername(String token) {
-    	return Jwts.parserBuilder()
-    			.setSigningKey(SIGNING_KEY)
-    			.build()
-    			.parseClaimsJws(token)
-    			.getBody()
-    			.getSubject();
+    public void logout(User user) {
+        int userId = user.getUserId();
+
+        // Retrieve the JWT token associated with the user
+        JWTToken token = jwtTokenRepository.findByUserId(userId);
+
+        // If a token exists, delete it from the repository
+        if (token != null) {
+            jwtTokenRepository.deleteByUserId(userId);
+        }
     }
 }
